@@ -1,0 +1,994 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOID Phone</title>
+
+    <!-- Adobe Fonts -->
+    <link rel="stylesheet" href="https://use.typekit.net/hyl7lyy.css">
+
+    <!-- p5.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+
+    <style>
+        :root {
+            --color-primary: #ffffff;
+            --color-secondary: #3d57a7;
+            --color-accent: #ed2024;
+            --color-neutral: #ab4d9d;
+            --color-highlight: #e8e613;
+
+            --color-background: color-mix(in srgb, var(--color-neutral) 10%, black);
+            --color-text-dark: var(--color-neutral);
+            --color-text-light: black;
+
+            --font-primary: "sutro-black-initials", serif;
+            --font-secondary: "myriad-pro", sans-serif;
+            --font-heading-secondary: "sutro", serif;
+
+            --spacing-xs: 0.30rem;
+            --spacing-sm: 0.55rem;
+            --spacing-md: 1.05rem;
+            --spacing-lg: 1.55rem;
+            --spacing-xl: 2.05rem;
+
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-secondary);
+            font-weight: 400;
+            line-height: 1.6;
+            background-color: var(--color-background);
+            color: var(--color-text-dark);
+            padding: var(--spacing-xl);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+
+        header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        h1 {
+            font-family: var(--font-primary);
+            font-size: 4rem;
+            font-weight: 500;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+        }
+
+        h2, h3 {
+            font-family: var(--font-heading-secondary);
+            font-weight: 500;
+            font-style: normal;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-secondary);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-accent);
+        }
+
+        /* PHONE INPUT */
+
+        .phone-input-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .phone-input-section h2 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .phone-input-section input {
+            width: 280px;
+            max-width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-family: var(--font-secondary);
+            font-size: 1rem;
+            border: 2px solid var(--color-secondary);
+            border-radius: var(--radius-sm);
+            outline: none;
+        }
+
+        .phone-input-section input:focus {
+            border-color: var(--color-accent);
+        }
+
+        .phone-input-section input::placeholder {
+            color: #999;
+        }
+
+        /* GAME AREA */
+
+        .game-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .game-header h2 {
+            margin-bottom: 0;
+        }
+
+        .game-box {
+            width: 100%;
+            height: 600px;
+            background-color: var(--color-primary);
+            border: 4px solid var(--color-secondary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* GAME CANVAS */
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        #gameCanvas canvas {
+            display: block;
+        }
+
+        /* BUTTONS */
+
+        .button {
+            display: inline-block;
+            font-family: var(--font-secondary);
+            font-weight: 400;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: var(--color-primary);
+            color: var(--color-text-light);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.3s ease, transform 0.2s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background-color: color-mix(in srgb, var(--color-primary) 80%, black);
+            border-color: var(--color-secondary);
+            transform: scale(1.05);
+        }
+
+        .button:active {
+            transform: scale(0.95);
+            background-color: var(--color-secondary);
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            margin-top: var(--spacing-lg);
+            color: var(--color-primary);
+            font-size: 0.8rem;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            body {
+                padding: var(--spacing-md);
+            }
+
+            h1 {
+                font-size: 2.7rem;
+            }
+
+            h2 {
+                font-size: 1.6rem;
+            }
+
+            .game-box {
+                height: 450px;
+            }
+
+            .game-header {
+                gap: var(--spacing-sm);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- PAGE TITLE AND PHONE INPUT -->
+
+    <header>
+        <h1>BOID Phone</h1>
+
+        <div class="phone-input-section">
+
+            <h2>Enter Your Phone Number</h2>
+
+            <input
+                type="tel"
+                id="phoneNumber"
+                placeholder="(123) 456-7890"
+                autocomplete="tel"
+            >
+
+            <button class="button" onclick="startGame()">
+                Start Game
+            </button>
+
+        </div>
+    </header>
+
+
+    <!-- GAME SECTION -->
+
+    <main class="game-container">
+
+        <div class="game-header">
+
+            <h2>Game Play</h2>
+
+            <button class="button" onclick="restartGame()">
+                Restart
+            </button>
+
+        </div>
+
+        <div class="game-box">
+            <div id="gameCanvas"></div>
+        </div>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        <p>BOID Phone &copy; 2026</p>
+    </footer>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+// ========================================
+// GAME VARIABLES
+// ========================================
+
+const colorList = ['blue', 'red', 'yellow', 'rgb(200,56,200)'];
+
+const NumBoids = 120;
+
+let timer = 15;
+let numItems = 10;
+
+let gameStarted = false;
+let gameOver = false;
+
+let boids = [];
+let boids2 = [];
+
+let lastTimerTick = 0;
+
+
+// ========================================
+// START GAME
+// ========================================
+
+function startGame() {
+
+    const phoneNumber = document.getElementById("phoneNumber").value;
+
+    const digits = phoneNumber.replace(/\D/g, "");
+
+    if (digits.length !== 10) {
+        alert("Please enter a valid 10-digit phone number!");
+        return;
+    }
+
+    gameStarted = true;
+
+    resetGame();
+
+}
+
+
+// ========================================
+// RESTART GAME
+// ========================================
+
+function restartGame() {
+
+    if (!gameStarted) {
+        alert("Please enter your phone number first!");
+        return;
+    }
+
+    resetGame();
+
+}
+
+
+// ========================================
+// RESET GAME VARIABLES
+// ========================================
+
+function resetGame() {
+
+    timer = 15;
+    numItems = 10;
+
+    gameOver = false;
+
+    lastTimerTick = millis();
+
+    boids = [];
+    boids2 = [];
+
+    createBoids();
+    createItems();
+
+}
+
+
+// ========================================
+// P5.JS GAME
+// ========================================
+
+const sketch = function(p) {
+
+    // ====================================
+    // SETUP
+    // ====================================
+
+    p.setup = function() {
+
+        const gameBox = document.getElementById("gameCanvas");
+
+        const canvas = p.createCanvas(
+            gameBox.clientWidth,
+            gameBox.clientHeight
+        );
+
+        canvas.parent("gameCanvas");
+
+        p.frameRate(60);
+
+        p.noStroke();
+
+        p.ellipseMode(p.CENTER);
+
+    };
+
+
+    // ====================================
+    // DRAW
+    // ====================================
+
+    p.draw = function() {
+
+        p.background('black');
+
+        // Start screen
+
+        if (!gameStarted) {
+
+            p.fill('white');
+            p.textAlign(p.CENTER, p.CENTER);
+            p.textSize(25);
+            p.text("ENTER YOUR PHONE NUMBER", p.width / 2, p.height / 2);
+
+            return;
+        }
+
+        // Game over conditions
+
+        if (timer <= 0 && numItems > 0) {
+
+            endGameFail();
+
+            return;
+        }
+
+        if (numItems <= 0) {
+
+            endGameWin();
+
+            return;
+        }
+
+
+        // Move and draw item boids
+
+        for (let i = 0; i < boids2.length; i++) {
+
+            boids2[i].draw(p);
+            boids2[i].move(p);
+
+        }
+
+
+        // Move and draw colorful boids
+
+        for (let i = 0; i < boids.length; i++) {
+
+            boids[i].draw(p);
+            boids[i].move(p);
+            boids[i].notice(p);
+
+        }
+
+
+        // TIMER
+
+        p.fill('white');
+
+        p.rect(10, 10, 85, 60);
+
+        p.fill('black');
+
+        p.textAlign(p.LEFT, p.BASELINE);
+
+        p.textSize(16);
+        p.text('Time Left', 19, 25);
+
+        p.textSize(30);
+        p.text(timer, 35, 57);
+
+
+        // SCOREBOARD
+
+        p.fill('white');
+
+        p.rect(10, 80, 85, 60);
+
+        p.fill('black');
+
+        p.textSize(16);
+        p.text("Items Left", 17, 95);
+
+        p.textSize(30);
+        p.text(numItems, 45, 127);
+
+
+        // TIMER COUNTDOWN
+
+        if (p.millis() - lastTimerTick >= 1000) {
+
+            timer--;
+
+            lastTimerTick += 1000;
+
+        }
+
+    };
+
+
+    // ====================================
+    // CREATE COLORFUL BOIDS
+    // ====================================
+
+    function createBoids() {
+
+        for (let i = 0; i < NumBoids; i++) {
+
+            const initialX = p.random(0, p.width);
+            const initialY = p.random(0, p.height);
+
+            const radius = 140;
+
+            const color = p.random(colorList);
+
+            boids.push(
+                new Boid(initialX, initialY, radius, color)
+            );
+
+        }
+
+    }
+
+
+    // ====================================
+    // CREATE ITEM BOIDS
+    // ====================================
+
+    function createItems() {
+
+        for (let i = 0; i < numItems; i++) {
+
+            const startX = p.random(0, p.width);
+            const startY = p.random(0, p.height);
+
+            const radius2 = 50;
+
+            const itemColor = 'white';
+
+            boids2.push(
+                new Boid2(startX, startY, radius2, itemColor)
+            );
+
+        }
+
+    }
+
+
+    // ====================================
+    // BOID 2 CLASS - WHITE ITEMS
+    // ====================================
+
+    class Boid2 {
+
+        constructor(startX, startY, radius2, itemColor) {
+
+            this.startX = startX;
+            this.startY = startY;
+
+            this.radius2 = radius2;
+
+            this.itemColor = itemColor;
+
+            this.dstartX = p.random(-1, 1);
+            this.dstartY = p.random(-1, 1);
+
+            this.collected = false;
+
+        }
+
+
+        // DRAW ITEMS
+
+        draw(p) {
+
+            if (this.collected) return;
+
+            p.push();
+
+            p.fill(this.itemColor);
+
+            p.circle(
+                this.startX,
+                this.startY,
+                this.radius2
+            );
+
+
+            // Wrapping visuals
+
+            if (this.startX - this.radius2 <= 0) {
+
+                p.circle(
+                    this.startX + p.width,
+                    this.startY,
+                    this.radius2
+                );
+
+            }
+
+            if (this.startX + this.radius2 >= p.width) {
+
+                p.circle(
+                    this.startX - p.width,
+                    this.startY,
+                    this.radius2
+                );
+
+            }
+
+            if (this.startY - this.radius2 <= 0) {
+
+                p.circle(
+                    this.startX,
+                    this.startY + p.height,
+                    this.radius2
+                );
+
+            }
+
+            if (this.startY + this.radius2 >= p.height) {
+
+                p.circle(
+                    this.startX,
+                    this.startY - p.height,
+                    this.radius2
+                );
+
+            }
+
+            p.pop();
+
+        }
+
+
+        // MOVE ITEMS
+
+        move(p) {
+
+            this.startX += this.dstartX;
+            this.startY += this.dstartY;
+
+
+            while (this.startX < 0) {
+                this.startX += p.width;
+            }
+
+            while (this.startX >= p.width) {
+                this.startX -= p.width;
+            }
+
+            while (this.startY < 0) {
+                this.startY += p.height;
+            }
+
+            while (this.startY >= p.height) {
+                this.startY -= p.height;
+            }
+
+        }
+
+    }
+
+
+    // ====================================
+    // BOID CLASS - COLORFUL COVERING BOIDS
+    // ====================================
+
+    class Boid {
+
+        constructor(x, y, rad, colorList) {
+
+            this.x = x;
+            this.y = y;
+
+            this.rad = rad;
+
+            this.colorList = colorList;
+
+            this.noticeMouse = 100;
+
+            this.dx = p.random(-1, 1);
+            this.dy = p.random(-1, 1);
+
+        }
+
+
+        // DRAW COLORFUL BOIDS
+
+        draw(p) {
+
+            p.push();
+
+            p.fill(this.colorList);
+
+            p.circle(this.x, this.y, this.rad);
+
+
+            // Wrapping visuals
+
+            if (this.x - this.rad <= 0) {
+
+                p.circle(
+                    this.x + p.width,
+                    this.y,
+                    this.rad
+                );
+
+            }
+
+            if (this.x + this.rad >= p.width) {
+
+                p.circle(
+                    this.x - p.width,
+                    this.y,
+                    this.rad
+                );
+
+            }
+
+            if (this.y - this.rad <= 0) {
+
+                p.circle(
+                    this.x,
+                    this.y + p.height,
+                    this.rad
+                );
+
+            }
+
+            if (this.y + this.rad >= p.height) {
+
+                p.circle(
+                    this.x,
+                    this.y - p.height,
+                    this.rad
+                );
+
+            }
+
+            p.pop();
+
+        }
+
+
+        // MOVE BOIDS
+
+        move(p) {
+
+            this.x += this.dx;
+            this.y += this.dy;
+
+
+            while (this.x < 0) {
+                this.x += p.width;
+            }
+
+            while (this.x >= p.width) {
+                this.x -= p.width;
+            }
+
+            while (this.y < 0) {
+                this.y += p.height;
+            }
+
+            while (this.y >= p.height) {
+                this.y -= p.height;
+            }
+
+        }
+
+
+        // MOVE AWAY FROM MOUSE
+
+        notice(p) {
+
+            const dx = p.mouseX - this.x;
+            const dy = p.mouseY - this.y;
+
+            const distance = Math.hypot(dx, dy);
+
+            if (distance < this.noticeMouse && distance > 0) {
+
+                let change = p.createVector(
+                    this.x - p.mouseX,
+                    this.y - p.mouseY
+                );
+
+                change.setMag(0.5);
+
+                this.dx += change.x;
+                this.dy += change.y;
+
+                this.enforceSpeedLimit(p);
+
+            }
+
+        }
+
+
+        // SPEED LIMIT
+
+        enforceSpeedLimit(p) {
+
+            const dir = p.createVector(
+                this.dx,
+                this.dy
+            ).limit(2.5);
+
+            this.dx = dir.x;
+            this.dy = dir.y;
+
+        }
+
+    }
+
+
+    // ====================================
+    // MOUSE PRESSED - COLLECT ITEMS
+    // ====================================
+
+    p.mousePressed = function() {
+
+        if (!gameStarted || gameOver) return;
+
+        if (
+            p.mouseX < 0 ||
+            p.mouseX > p.width ||
+            p.mouseY < 0 ||
+            p.mouseY > p.height
+        ) {
+            return;
+        }
+
+
+        for (let i = 0; i < boids2.length; i++) {
+
+            let b = boids2[i];
+
+            if (b.collected) continue;
+
+            let d = p.dist(
+                p.mouseX,
+                p.mouseY,
+                b.startX,
+                b.startY
+            );
+
+
+            if (d < b.radius2 / 2) {
+
+                b.itemColor = 'black';
+
+                b.collected = true;
+
+                numItems--;
+
+                console.log(numItems);
+
+                break;
+
+            }
+
+        }
+
+        return false;
+
+    };
+
+
+    // ====================================
+    // CREATE GAME
+    // ====================================
+
+    p.createBoids = createBoids;
+    p.createItems = createItems;
+
+
+    // ====================================
+    // END GAME - FAIL
+    // ====================================
+
+    p.endGameFail = function() {
+
+        gameOver = true;
+
+        p.background('rgb(234,83,83)');
+
+        p.fill('white');
+
+        p.textAlign(p.CENTER, p.CENTER);
+
+        p.textSize(45);
+
+        p.text(
+            "YOU LOSE!",
+            p.width / 2,
+            p.height / 2
+        );
+
+        p.textSize(20);
+
+        p.text(
+            "Time ran out!",
+            p.width / 2,
+            p.height / 2 + 55
+        );
+
+    };
+
+
+    // ====================================
+    // END GAME - WIN
+    // ====================================
+
+    p.endGameWin = function() {
+
+        gameOver = true;
+
+        p.background('rgb(91,187,91)');
+
+        p.fill('white');
+
+        p.textAlign(p.CENTER, p.CENTER);
+
+        p.textSize(45);
+
+        p.text(
+            "YOU WIN!",
+            p.width / 2,
+            p.height / 2
+        );
+
+        p.textSize(20);
+
+        p.text(
+            "You collected all the items!",
+            p.width / 2,
+            p.height / 2 + 55
+        );
+
+    };
+
+};
+
+
+// ========================================
+// CREATE P5 INSTANCE
+// ========================================
+
+const game = new p5(sketch);
+
+
+// ========================================
+// GLOBAL GAME FUNCTIONS
+// ========================================
+
+function createBoids() {
+
+    game.createBoids();
+
+}
+
+function createItems() {
+
+    game.createItems();
+
+}
+
+function endGameFail() {
+
+    game.endGameFail();
+
+}
+
+function endGameWin() {
+
+    game.endGameWin();
+
+}
+
+</script>
+
+</body>
+</html>
