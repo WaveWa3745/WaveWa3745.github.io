@@ -1,14 +1,309 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>BOID Phone</title>
 
-    <script src="final.js" defer></script>
-    <link rel="stylesheet" href="final.css">
+    <!-- Adobe Fonts -->
+    <link rel="stylesheet" href="https://use.typekit.net/hyl7lyy.css">
+
+    <style>
+        :root {
+            /* Color Palette */
+            --color-primary: #ffffff;
+            --color-secondary: #3d57a7;
+            --color-accent: #ed2024;
+            --color-neutral: #ab4d9d;
+            --color-highlight: #e8e613;
+
+            /* Derived Colors */
+            --color-background: color-mix(in srgb, var(--color-neutral) 10%, black);
+            --color-text-dark: var(--color-neutral);
+            --color-text-light: black;
+
+            /* Typography */
+            --font-primary: "sutro-black-initials", serif;
+            --font-secondary: "myriad-pro", sans-serif;
+            --font-heading-secondary: "sutro", serif;
+
+            /* Spacing */
+            --spacing-xs: 0.30rem;
+            --spacing-sm: 0.55rem;
+            --spacing-md: 1.05rem;
+            --spacing-lg: 1.55rem;
+            --spacing-xl: 2.05rem;
+
+            /* Border Radius */
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* BODY */
+
+        body {
+            font-family: var(--font-secondary);
+            font-weight: 400;
+            line-height: 1.6;
+            background-color: var(--color-background);
+            color: var(--color-text-dark);
+            padding: var(--spacing-xl);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+
+        header {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        h1 {
+            font-family: var(--font-primary);
+            font-size: 4rem;
+            font-weight: 500;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-primary);
+        }
+
+        h2, h3 {
+            font-family: var(--font-heading-secondary);
+            font-weight: 500;
+            font-style: normal;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: var(--spacing-md);
+            color: var(--color-secondary);
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            margin-bottom: var(--spacing-sm);
+            color: var(--color-accent);
+        }
+
+        /* PHONE NUMBER INPUT */
+
+        .phone-input-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: var(--spacing-sm);
+            margin-top: var(--spacing-md);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .phone-input-section h2 {
+            color: var(--color-primary);
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .phone-input-section input {
+            width: 280px;
+            max-width: 100%;
+            padding: var(--spacing-sm) var(--spacing-md);
+            font-family: var(--font-secondary);
+            font-size: 1rem;
+            border: 2px solid var(--color-secondary);
+            border-radius: var(--radius-sm);
+            outline: none;
+        }
+
+        .phone-input-section input:focus {
+            border-color: var(--color-accent);
+        }
+
+        .phone-input-section input::placeholder {
+            color: #999;
+        }
+
+        /* GAME AREA */
+
+        .game-container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .game-header h2 {
+            margin-bottom: 0;
+        }
+
+        .game-box {
+            width: 100%;
+            height: 600px;
+            background-color: var(--color-primary);
+            border: 4px solid var(--color-secondary);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* GAME CANVAS */
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* BUTTONS */
+
+        .button {
+            display: inline-block;
+            font-family: var(--font-secondary);
+            font-weight: 400;
+            padding: var(--spacing-sm) var(--spacing-md);
+            background-color: var(--color-primary);
+            color: var(--color-text-light);
+            text-decoration: none;
+            border-radius: var(--radius-sm);
+            transition: background-color 0.3s ease, transform 0.2s;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background-color: color-mix(in srgb, var(--color-primary) 80%, black);
+            border-color: var(--color-secondary);
+            transform: scale(1.05);
+        }
+
+        .button:active {
+            transform: scale(0.95);
+            background-color: var(--color-secondary);
+        }
+
+        /* FOOTER */
+
+        footer {
+            text-align: center;
+            margin-top: var(--spacing-lg);
+            color: var(--color-primary);
+            font-size: 0.8rem;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 600px) {
+            body {
+                padding: var(--spacing-md);
+            }
+
+            h1 {
+                font-size: 2.7rem;
+            }
+
+            h2 {
+                font-size: 1.6rem;
+            }
+
+            .game-box {
+                height: 450px;
+            }
+
+            .game-header {
+                gap: var(--spacing-sm);
+            }
+        }
+
+    </style>
 </head>
+
 <body>
-    
+
+    <div class="container">
+
+        <!-- PAGE TITLE AND PHONE INPUT -->
+        <header>
+            <h1>BOID Phone</h1>
+
+            <div class="phone-input-section">
+                <h2>Enter Your Phone Number</h2>
+
+                <input
+                    type="tel"
+                    id="phoneNumber"
+                    placeholder="(123) 456-7890"
+                    autocomplete="tel"
+                >
+
+                <button class="button" onclick="startGame()">
+                    Start Game
+                </button>
+            </div>
+        </header>
+
+
+        <!-- GAME SECTION -->
+        <main class="game-container">
+
+            <div class="game-header">
+                <h2>Game Play</h2>
+
+                <button class="button" onclick="restartGame()">
+                    Restart
+                </button>
+            </div>
+
+            <!-- WHITE GAME PLAY BOX -->
+            <div class="game-box">
+                <div id="gameCanvas"></div>
+            </div>
+
+        </main>
+
+
+        <!-- FOOTER -->
+        <footer>
+            <p>BOID Phone &copy; 2026</p>
+        </footer>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        function startGame() {
+            const phoneNumber = document.getElementById("phoneNumber").value;
+
+            if (phoneNumber.trim() === "") {
+                alert("Please enter your phone number!");
+                return;
+            }
+
+            console.log("Starting game...");
+        }
+
+        function restartGame() {
+            console.log("Game restarted!");
+        }
+
+    </script>
+
 </body>
 </html>
