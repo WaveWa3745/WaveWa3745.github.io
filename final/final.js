@@ -4,6 +4,15 @@ const boids2 = []
 //turn this back to 120!!!
 const NumBoids = 120
 let timer = 15
+const startingTime = 15;
+const startingItems = 10;
+
+//setting game states
+let gameStarted = false;
+let gameOver = false;
+let gameWon = false;
+
+let gameStartM = 0;
 
 //start game screen
 function startGame(){
@@ -74,8 +83,8 @@ function draw() {
   
   //item boids
   for (let i = 0; i < boids2.length; i++){
-      boids2[i].draw();
       boids2[i].move();
+      boids2[i].draw();
     }
 
   //covering boids 
@@ -83,6 +92,13 @@ function draw() {
     boids[i].draw();
     boids[i].move();
     boids[i].notice();
+  }
+
+  //win
+  if (document.getElementById('phoneNumber').vlaue.length >= 10){
+    gameWon = true;
+    endGameWin();
+    return;
   }
     
   //timer
@@ -112,17 +128,56 @@ function timeLeft(){
 //Item boids
 let numItems = 10
 
-function createItems(){  
-  //boid2 loop
-  for (let i = 0; i < numItems; i++){
-    const startX = random(0, width);
-    const startY = random(0, height);
+function createItems(){
+  //boid 2 loop
+  for (let i = 0; i < startingItems; i++){
+    const startX = random(25, width - 25);
+    const startY = random(25, width - 25);
     const radius2 = 50;
-    const itemColor = 'white';
-    boids2.push(new Boid2(startX, startY, radius2, itemColor));
-    } 
+    const itemColor = "white";
   }
+
+  //do numbers 0-9
+  const number = i;
+
+  boids2.push(
+    new Boid2(startX, startY, radius2, itemColor, number)
+  );
+}
   
+//reset game
+function resetGame(){
+  boids.length = 0;
+  boids2.length = 0;
+
+  timer = startingTime;
+  
+  gameStarted = false;
+  gameOver = false;
+  gameWon = false; 
+
+  gameStartM = 0;
+
+  //clear phone 
+  document.getElementById('phoneNumber').vlaue = '';
+
+  //remake number boids
+  createItems();
+
+  //remake covers
+  for (let i = 0; i < NumBoids; i++){
+    const initialX = random(0, width);
+    const initialY = random(0, height);
+
+    const radius = 140;
+    const boidColor = random(colorList);
+
+    boids.push(
+      new Boid (initialX, initialY, radius, boidColor)
+    );
+  }
+}
+
   //new boids for items
   class Boid2 {
     constructor (startX, startY, radius2, itemColor){
@@ -138,54 +193,79 @@ function createItems(){
     //drawing the items
     draw () {
       push();
-      fill(this.itemColor);
-      
 
+      //draw circle
+      fill(this.itemColor);
       circle (this.startX, this.startY,   this.radius2);
       
-      fill (this.itemColor);
+      //numbers in circles
+      fill('black');
+      textAlign (CENTER, CENTER);
+      textSize (18);
+      text(this.number, this.startX, this.startY);
+
       
       if (this.startX - this.radius2 <= 0){
-      circle(this.startX + width, this.startY, this.radius2);
-        }
+        circle(this.startX + width, this.startY, this.radius2);
+        text(this.number, this.startX + width, this.startY);
+      }
     
       if(this.startX + this.radius2 >=width){
-      circle(this.startX - width, this.startY, this.radius2);
-        }
+        circle(this.startX - width, this.startY, this.radius2);
+        text(this.number, this.startX - width, this.startY)
+      }
     
       if(this.startY - this.radius2 <=0){
-      circle(this.startX, this.startY + height, this.radius2);
-         }
+        circle(this.startX, this.startY + height, this.radius2);
+        text(this.number, this.startX, this.startY + hight);
+      }
     
       if(this.startY + this.radius2 >=height){
-      circle(this.startX, this.startY - height, this.radius2);
-        }
+        circle(this.startX, this.startY - height, this.radius2);
+        text(this.numebr, this.startX, this.startY - height);
+      }
       pop();
     }
    
     
     //getting items to move
     move(){
-    this.startX += this.dstartX;
-    this.startY +=this.dstartY;
-    
-    while (this.startX < 0){
-      this.startX += width;
+      this.startX += this.dstartX;
+      this.startY += this.dstartY;
+
+      //wrap
+      this.startX += (this.startX + width) % width;
+      this.startY += (this.startY + height) % height;
     }
-    while (this.startX >= width){
-      this.startX -= width;
-    }
-    while (this.startY < 0){
-      this.startY += height;
-    }
-    while (this.startY >= height){
-      this.startY -=height;
-    }
-  }
 }
 
 //getting the items to respond 
 function mousePressed(){
+  
+  if(!gameStarted || gameOver || gameWon) return;
+
+  for (let i = 0; i < boids2.length; i++){
+    let b = boids2[i];
+
+    let d = dist(
+      mouseX, 
+      mouseY, 
+      b.startX,
+      d.startY
+    );
+
+    if(d < b.radius2 / 2){
+      
+      //add numbers to phone
+      const phoneInput = document.getElementById('phoneNumber');
+
+      phoneInput.value += b.number; 
+
+      break;
+    }
+  }
+
+
   for (let i = 0; i < boids2.length; i++){
     let b = boids2[i];
     let d = dist(mouseX, mouseY, b.startX, b.startY);
