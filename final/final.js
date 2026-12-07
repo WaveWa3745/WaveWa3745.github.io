@@ -1,11 +1,15 @@
 const colorList = ['blue', 'red', 'yellow', 'rgb(200,56,200)']
 const boids = []
 const boids2 = []
-//turn this back to 120!!!
+
 const NumBoids = 120
+
 let timer = 15
 const startingTime = 15;
-const startingItems = 10;
+
+const startingItems = 20;
+
+let numbersPressed = 0;
 
 //setting game states
 let gameStarted = false;
@@ -40,6 +44,10 @@ function endGameWin(){
   if (numItems <= 0){
     background('rgb(91,187,91)');
     
+    fill("white");
+    textAlign (CENTER, CENTER);
+    textSize(50);
+    text ("YAYAY, click here to submit number", width / 2, height / 2);
     return;
   }
 }
@@ -92,12 +100,19 @@ function draw() {
     endGameFail();
     return;
   } 
-  
-  //ending game if win
-  if (numItems <=0){
+
+  //win
+  if (gameWon || numbersPressed >= 10){
+    gameWon = true;
     endGameWin();
     return;
   }
+  
+  // //ending game if win
+  // if (numItems <=0){
+  //   endGameWin();
+  //   return;
+  // }
 
   
   //item boids
@@ -115,11 +130,11 @@ function draw() {
   }
 
   //win
-  if (document.getElementById('phoneNumber').value.length >= 10){
-    gameWon = true;
-    endGameWin();
-    return;
-  }
+  // if (document.getElementById('phoneNumber').value.length >= 10){
+  //   gameWon = true;
+  //   endGameWin();
+  //   return;
+  // }
     
   //timer
   fill("white");
@@ -144,18 +159,18 @@ function timeLeft(){
 }
 
 //Item boids
-let numItems = 20
+let numItems = startingItems;
 
 function createItems(){
   //boid 2 loop
   for (let i = 0; i < startingItems; i++){
     const startX = random(25, width - 25);
     const startY = random(25, height - 25);
-    const radius2 = 70;
+    const radius2 = 80;
     const itemColor = "white";
 
     //do numbers 0-9
-    const number = i;
+    const number = i % 10;
 
     boids2.push(
       new Boid2(startX, startY, radius2, itemColor, number)
@@ -167,6 +182,7 @@ function createItems(){
 function resetGame(){
   boids.length = 0;
   boids2.length = 0;
+  numbersPressed = 0;
 
   timer = startingTime;
   
@@ -223,7 +239,7 @@ function resetGame(){
       //numbers in circles
       fill('black');
       textAlign (CENTER, CENTER);
-      textSize (30);
+      textSize (35);
       text(this.number, this.startX, this.startY);
 
       
@@ -303,6 +319,9 @@ function mousePressed(){
 
       phoneInput.value += b.number; 
 
+      numItems -= 1;
+      numbersPressed++;
+
       break;
     }
   }
@@ -311,13 +330,6 @@ function mousePressed(){
   for (let i = 0; i < boids2.length; i++){
     let b = boids2[i];
     let d = dist(mouseX, mouseY, b.startX, b.startY);
-    
-    if (d < b.radius2 / 2){
-      b.itemColor = 'black';
-      numItems -= 1
-      console.log(numItems)
-      break;
-    }
   }
 }
 
@@ -413,9 +425,14 @@ class Boid {
 
 //submit button
 function submitNumber(){
-  const phoneInput = document.getElementById('phoneNumber');
-
-  if (phoneInput.value.length >= 10){
+  //new one makes win screen submit
+  if (numbersPressed >= 10){
     gameWon = true;
   }
+  //old one
+  // const phoneInput = document.getElementById('phoneNumber');
+
+  // if (phoneInput.value.length >= 10){
+  //   gameWon = true;
+  // }
 }
