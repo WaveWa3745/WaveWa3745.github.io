@@ -2,9 +2,9 @@ const colorList = ['blue', 'red', 'yellow', 'rgb(200,56,200)']
 const boids = []
 const boids2 = []
 
-const NumBoids = 120
+const NumBoids = 80
 
-let timer = 15
+let timer = 25
 const startingTime = 15;
 
 const startingItems = 20;
@@ -41,15 +41,13 @@ function endGameFail(){
 
 //win game screen
 function endGameWin(){
-  if (numItems <= 0){
-    background('rgb(91,187,91)');
+  background('rgb(91,187,91)');
     
-    fill("white");
-    textAlign (CENTER, CENTER);
-    textSize(50);
-    text ("YAYAY, click here to submit number", width / 2, height / 2);
-    return;
-  }
+  fill("white");
+  textAlign (CENTER, CENTER);
+  textSize(50);
+  text ("YAYAY, click here to submit number", width / 2, height / 2);
+  return;
 }
 
 //Setting up the main boids
@@ -104,15 +102,9 @@ function draw() {
   //win
   if (gameWon || numbersPressed >= 10){
     gameWon = true;
-    endGameWin();
+    endGameWin ();
     return;
   }
-  
-  // //ending game if win
-  // if (numItems <=0){
-  //   endGameWin();
-  //   return;
-  // }
 
   
   //item boids
@@ -226,6 +218,8 @@ function resetGame(){
       
       this.dstartX = 1 * random(-1, 1);
       this.dstartY = 1 * random(-1, 1);
+
+      this.collected = false;
     }
     
     //drawing the items
@@ -312,12 +306,14 @@ function mousePressed(){
       b.startY
     );
 
-    if(d < b.radius2 / 2){
+    if(d < b.radius2 / 2 && !b.collected){
       
       //add numbers to phone
       const phoneInput = document.getElementById('phoneNumber');
 
       phoneInput.value += b.number; 
+
+      b.collected = true;
 
       numItems -= 1;
       numbersPressed++;
@@ -327,10 +323,10 @@ function mousePressed(){
   }
 
 
-  for (let i = 0; i < boids2.length; i++){
-    let b = boids2[i];
-    let d = dist(mouseX, mouseY, b.startX, b.startY);
-  }
+  // for (let i = 0; i < boids2.length; i++){
+  //   let b = boids2[i];
+  //   let d = dist(mouseX, mouseY, b.startX, b.startY);
+  // }
 }
 
 //making covering boids
