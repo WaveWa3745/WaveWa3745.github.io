@@ -17,7 +17,7 @@ let gameStartM = 0;
 //start game screen
 function startGame(){
   if (!gameStarted){
-    gameSatrted = true;
+    gameStarted = true;
     gameStartM = millis ();
   }
 }
