@@ -16,8 +16,10 @@ let gameStartM = 0;
 
 //start game screen
 function startGame(){
-  background('black');
-  
+  if (!gameStarted){
+    gameSatrted = true;
+    gameStartM = millis ();
+  }
 }
 
 //loose game screeb
@@ -40,7 +42,9 @@ function endGameWin(){
 
 //Setting up the main boids
 function setup() {
-  createCanvas(windowWidth, windowHeight);
+  const canvas = createCanvas(1000, 600);
+  canvas.parent('gameCanvas');
+  
   //turn back to 60
   frameRate(60);
   noStroke();
@@ -66,6 +70,11 @@ function draw() {
   
   background('black');
   
+  //start the game at click
+  if (!gameStarted){
+    background('black');
+      return;
+  }
   //calling the timer
   timeLeft();
   
@@ -80,11 +89,13 @@ function draw() {
     endGameWin();
     return;
   }
+
   
   //item boids
   for (let i = 0; i < boids2.length; i++){
-      boids2[i].move();
       boids2[i].draw();
+      boids2[i].move();
+
     }
 
   //covering boids 
@@ -95,7 +106,7 @@ function draw() {
   }
 
   //win
-  if (document.getElementById('phoneNumber').vlaue.length >= 10){
+  if (document.getElementById('phoneNumber').value.length >= 10){
     gameWon = true;
     endGameWin();
     return;
@@ -120,8 +131,9 @@ function draw() {
 
 function timeLeft(){
   //timer 
-  if (frameCount % 60 === 0 && timer > 0){
-    timer --;
+  if (millis() - gameStartM >= 1000 && timer > 0){
+    timer--;
+    gameStartM = millis();
   }
 }
 
@@ -132,17 +144,17 @@ function createItems(){
   //boid 2 loop
   for (let i = 0; i < startingItems; i++){
     const startX = random(25, width - 25);
-    const startY = random(25, width - 25);
+    const startY = random(25, height - 25);
     const radius2 = 50;
     const itemColor = "white";
+
+    //do numbers 0-9
+    const number = i;
+
+    boids2.push(
+      new Boid2(startX, startY, radius2, itemColor, number)
+    );
   }
-
-  //do numbers 0-9
-  const number = i;
-
-  boids2.push(
-    new Boid2(startX, startY, radius2, itemColor, number)
-  );
 }
   
 //reset game
@@ -156,10 +168,13 @@ function resetGame(){
   gameOver = false;
   gameWon = false; 
 
+  numItems = startingItems;
+  timer = startingTime;
+
   gameStartM = 0;
 
   //clear phone 
-  document.getElementById('phoneNumber').vlaue = '';
+  document.getElementById('phoneNumber').value = '';
 
   //remake number boids
   createItems();
@@ -180,11 +195,12 @@ function resetGame(){
 
   //new boids for items
   class Boid2 {
-    constructor (startX, startY, radius2, itemColor){
+    constructor (startX, startY, radius2, itemColor, number){
       this.startX = startX;
       this.startY = startY;
       this.radius2 = radius2;
       this.itemColor = itemColor;
+      this.number = number;
       
       this.dstartX = 1 * random(-1, 1);
       this.dstartY = 1 * random(-1, 1);
@@ -217,12 +233,12 @@ function resetGame(){
     
       if(this.startY - this.radius2 <=0){
         circle(this.startX, this.startY + height, this.radius2);
-        text(this.number, this.startX, this.startY + hight);
+        text(this.number, this.startX, this.startY + height);
       }
     
       if(this.startY + this.radius2 >=height){
         circle(this.startX, this.startY - height, this.radius2);
-        text(this.numebr, this.startX, this.startY - height);
+        text(this.number, this.startX, this.startY - height);
       }
       pop();
     }
@@ -234,8 +250,21 @@ function resetGame(){
       this.startY += this.dstartY;
 
       //wrap
-      this.startX += (this.startX + width) % width;
-      this.startY += (this.startY + height) % height;
+      while (this.startX < 0){
+        this.startX += width;
+      }
+
+      while (this.startX >= width){
+        this.startX -= width;
+      }
+
+      while (this.startY < 0){
+        this.startY += height;
+      }
+
+      while (this.startY >= height){
+        this.startY -= height;
+      }
     }
 }
 
@@ -251,7 +280,7 @@ function mousePressed(){
       mouseX, 
       mouseY, 
       b.startX,
-      d.startY
+      b.startY
     );
 
     if(d < b.radius2 / 2){
@@ -366,5 +395,14 @@ class Boid {
     const dir = createVector(this.dx, this.dy). limit(2.5);
     this.dx = dir.x;
     this.dy = dir.y;
+  }
+}
+
+//submit button
+function submitNumber(){
+  const phoneInput = document.getElementById('phoneNumber');
+
+  if (phoneInput.value.length >= 10){
+    gameWon = true;
   }
 }
