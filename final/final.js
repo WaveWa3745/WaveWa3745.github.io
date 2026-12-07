@@ -14,18 +14,22 @@ let gameWon = false;
 
 let gameStartM = 0;
 
-//start game screen
-function startGame(){
-  if (!gameStarted){
-    gameStarted = true;
-    gameStartM = millis ();
-  }
-}
+//start game screen --- OLD
+// function startGame(){
+//   if (!gameStarted){
+//     gameStarted = true;
+//     gameStartM = millis ();
+//   }
+// }
 
 //loose game screeb
 function endGameFail(){
   if (timer <= 0 && numItems > 0){
     background('rgb(234,83,83)');
+
+    fill("white");
+    textAlign (CENTER, CENTER);
+    text ("Too slow, try again", width / 2, height / 2);
    
     return;
   }
@@ -73,7 +77,12 @@ function draw() {
   //start the game at click
   if (!gameStarted){
     background('black');
-      return;
+
+    fill ("white");
+    textAlign (CENTER, CENTER);
+    textSize (50);
+    text ("Click here to enter phone number", width / 2, height / 2);
+    return;
   }
   //calling the timer
   timeLeft();
@@ -113,20 +122,17 @@ function draw() {
   }
     
   //timer
+  fill("white");
   rect (10, 10, 85, 60);
+
+  fill ("black");
+  textAlign (LEFT, BASELINE);
   textSize (16);
+
   text ('Time Left', 19, 25)
     //time left
     textSize(30);
     text(timer, 35, 57);
-  
-  //score board
-  textSize(16);
-  rect (10, 80, 85, 60);
-  text ("Items Left", 17, 95);
-    //number of times left
-    textSize(30);
-    text (numItems, 45, 127);
 }
 
 function timeLeft(){
@@ -138,14 +144,14 @@ function timeLeft(){
 }
 
 //Item boids
-let numItems = 10
+let numItems = 20
 
 function createItems(){
   //boid 2 loop
   for (let i = 0; i < startingItems; i++){
     const startX = random(25, width - 25);
     const startY = random(25, height - 25);
-    const radius2 = 50;
+    const radius2 = 70;
     const itemColor = "white";
 
     //do numbers 0-9
@@ -217,7 +223,7 @@ function resetGame(){
       //numbers in circles
       fill('black');
       textAlign (CENTER, CENTER);
-      textSize (18);
+      textSize (30);
       text(this.number, this.startX, this.startY);
 
       
@@ -270,8 +276,15 @@ function resetGame(){
 
 //getting the items to respond 
 function mousePressed(){
-  
-  if(!gameStarted || gameOver || gameWon) return;
+  //start at click
+  if (!gameStarted){
+    gameStarted = true;
+    gameStartM = millis();
+    return;
+  }
+
+
+  if(gameOver || gameWon) return;
 
   for (let i = 0; i < boids2.length; i++){
     let b = boids2[i];
