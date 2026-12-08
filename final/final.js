@@ -19,7 +19,12 @@ let gameWon = false;
 let gameStartM = 0;
 
 function windowResized(){
-  resizeCanvas(windowWidth, windowHeight);
+  const gameCanvas = document.getElementById('gameCanvas');
+
+  resizeCanvas(
+    gameCanvas.clientWidth,
+    gameCanvas.clientHeight
+  );
 }
 
 //loose game screeb
@@ -48,9 +53,15 @@ function endGameWin(){
 
 //Setting up the main boids
 function setup() {
-  const canvas = createCanvas(windowWidth, windowHeight);
-  canvas.parent('gameCanvas');
+  const gameCanvas = document.getElementById('gameCanvas');
+
+  const canvas = createCanvas(
+    gameCanvas.clientWidth,
+    gameCanvas.clientHeight
+  );
   
+  canvas.parent('gameCanvas');
+
   //turn back to 60
   frameRate(60);
   noStroke();
@@ -82,7 +93,7 @@ function draw() {
 
     fill ("white");
     textAlign (CENTER, CENTER);
-    textSize (width * 0.04);
+    textSize (width * 0.035);
     text ("Click here to enter phone number", width / 2, height / 2);
     return;
   }
@@ -228,7 +239,7 @@ function resetGame(){
       //numbers in circles
       fill('black');
       textAlign (CENTER, CENTER);
-      textSize (35);
+      textSize (width * 0.045);
       text(this.number, this.startX, this.startY);
 
       
