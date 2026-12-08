@@ -18,17 +18,13 @@ let gameWon = false;
 
 let gameStartM = 0;
 
-//start game screen --- OLD
-// function startGame(){
-//   if (!gameStarted){
-//     gameStarted = true;
-//     gameStartM = millis ();
-//   }
-// }
+function windowResized(){
+  resizeCanvas(windowWidth, windowHeight);
+}
 
 //loose game screeb
 function endGameFail(){
-  if (timer <= 0 && numItems > 0){
+  if (timer <= 0 && numItems > 0 && numbersPressed < 10){
     background('rgb(234,83,83)');
 
     fill("white");
@@ -45,14 +41,14 @@ function endGameWin(){
     
   fill("white");
   textAlign (CENTER, CENTER);
-  textSize(50);
+  textSize(width * 0.04);
   text ("YAYAY, click here to submit number", width / 2, height / 2);
   return;
 }
 
 //Setting up the main boids
 function setup() {
-  const canvas = createCanvas(1000, 600);
+  const canvas = createCanvas(windowWidth, windowHeight);
   canvas.parent('gameCanvas');
   
   //turn back to 60
@@ -68,7 +64,7 @@ function setup() {
   for(let i = 0; i < NumBoids; i++){
     const initialX = random(0, width); 
     const initialY = random(0, height);
-    const radius = (140);
+    const radius = (width * 0.14);
     const color = random(colorList);
     boids.push(new Boid(initialX, initialY, radius, color))
   }
@@ -86,7 +82,7 @@ function draw() {
 
     fill ("white");
     textAlign (CENTER, CENTER);
-    textSize (50);
+    textSize (width * 0.04);
     text ("Click here to enter phone number", width / 2, height / 2);
     return;
   }
@@ -100,8 +96,7 @@ function draw() {
   } 
 
   //win
-  if (gameWon || numbersPressed >= 10){
-    gameWon = true;
+  if (numbersPressed >= 10){
     endGameWin ();
     return;
   }
@@ -158,7 +153,7 @@ function createItems(){
   for (let i = 0; i < startingItems; i++){
     const startX = random(25, width - 25);
     const startY = random(25, height - 25);
-    const radius2 = 80;
+    const radius2 = width * 0.08;
     const itemColor = "white";
 
     //do numbers 0-9
@@ -198,7 +193,7 @@ function resetGame(){
     const initialX = random(0, width);
     const initialY = random(0, height);
 
-    const radius = 140;
+    const radius = width * 0.14;
     const boidColor = random(colorList);
 
     boids.push(
@@ -293,6 +288,11 @@ function mousePressed(){
     return;
   }
 
+  if (numbersPressed >= 10){
+    submitNumber();
+    return;
+  }
+
 
   if(gameOver || gameWon) return;
 
@@ -306,14 +306,12 @@ function mousePressed(){
       b.startY
     );
 
-    if(d < b.radius2 / 2 && !b.collected){
+    if(d < b.radius2 / 2){
       
       //add numbers to phone
       const phoneInput = document.getElementById('phoneNumber');
 
       phoneInput.value += b.number; 
-
-      b.collected = true;
 
       numItems -= 1;
       numbersPressed++;
@@ -415,14 +413,11 @@ class Boid {
 
 //submit button
 function submitNumber(){
-  //new one makes win screen submit
   if (numbersPressed >= 10){
     gameWon = true;
-  }
-  //old one
-  // const phoneInput = document.getElementById('phoneNumber');
 
-  // if (phoneInput.value.length >= 10){
-  //   gameWon = true;
-  // }
+    const phoneInput = document.getElementById('phoneNumber');
+
+    console.log("Submitted number:", phoneInput.value)
+  }
 }
