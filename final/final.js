@@ -321,12 +321,6 @@ function mousePressed(){
       break;
     }
   }
-
-
-  // for (let i = 0; i < boids2.length; i++){
-  //   let b = boids2[i];
-  //   let d = dist(mouseX, mouseY, b.startX, b.startY);
-  // }
 }
 
 //making covering boids
